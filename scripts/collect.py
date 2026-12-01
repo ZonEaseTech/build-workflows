@@ -87,6 +87,9 @@ for path in files:
                 name = entry.filename
                 if stat.S_ISLNK(entry.external_attr >> 16) or name.startswith("/") or ".." in name.split("/"):
                     raise SystemExit("Unexpected ZonReach archive entry")
+                # zip CLI emits parent directories; Python zipfile may omit them.
+                if entry.is_dir() and name == "dist/":
+                    continue
                 if name != ".source-commit" and not name.startswith(("api/", "dist/admin/", "site/", "cli/")):
                     raise SystemExit("Unexpected ZonReach archive entry")
                 if any(part.startswith(".env") or part.startswith(".dev.vars") for part in name.split("/")) or name.endswith((".pem", ".key")):
