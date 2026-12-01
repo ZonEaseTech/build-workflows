@@ -10,4 +10,4 @@ For pre-merge checks, use the organization's build-factory skill from the privat
 
 PR runs validate project outputs and write a verification-only private draft tagged `pr-check-<pr>-<run>-<attempt>` with the log, build info and checksums. Compare the still-open PR and exact head again before merging. Run the main build on the merged commit for consumable release candidates. The build App keeps its existing repository contents permissions.
 
-ZoneReach (`zonereach`) builds the internal promotion workbench from the exact approved main commit in `ZonEaseTech/zonereach`. Its `web.zip` contains the API, administrator assets, CLI and source revision; candidates and diagnostics stay in that private repository. A successful candidate does not deploy the service or authorize outbound contact.
+ZonReach (`zonreach`) builds the internal promotion workbench from the exact approved main commit in `ZonEaseTech/zonreach`. Its `web.zip` contains the API, administrator assets, CLI and source revision; candidates and diagnostics stay in that private repository. A successful candidate does not deploy the service or authorize outbound contact.

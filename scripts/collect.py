@@ -33,8 +33,8 @@ OUTREACH = {".source-commit", "client/install.sh", "client/outreach-data.mjs",
             "client/skill/agents/openai.yaml"}
 if project == "outreach" and {p.name for p in root.iterdir()} != {"outreach-data.zip"}:
     raise SystemExit("Unexpected consumer output")
-if project == "zonereach" and {p.name for p in root.iterdir()} != {"web.zip"}:
-    raise SystemExit("Unexpected ZoneReach output")
+if project == "zonreach" and {p.name for p in root.iterdir()} != {"web.zip"}:
+    raise SystemExit("Unexpected ZonReach output")
 for path in files:
     if path.is_symlink() or not path.is_file() or not re.fullmatch(r"[A-Za-z0-9._-]+\.zip", path.name):
         raise SystemExit("Invalid release output")
@@ -76,23 +76,23 @@ for path in files:
             if (path.name == "android-release.zip" and len(apks) != 1) or (path.name == "windows-test.zip" and len(exes) != 1) \
                     or sorted(names) != wanted or any(not archive.getinfo(n).file_size for n in names):
                 raise SystemExit("Unexpected TTPOS Lite archive")
-        if project == "zonereach":
+        if project == "zonreach":
             names = archive.namelist()
             required = {".source-commit", "api/index.js", "api/wrangler.json", "dist/admin/index.html", "cli/cli.mjs"}
             if not required.issubset(names) or len(set(names)) != len(names):
-                raise SystemExit("Incomplete ZoneReach archive")
+                raise SystemExit("Incomplete ZonReach archive")
             if archive.read(".source-commit").decode().strip() != (root.parent / "sha").read_text().strip():
-                raise SystemExit("ZoneReach revision mismatch")
+                raise SystemExit("ZonReach revision mismatch")
             for entry in archive.infolist():
                 name = entry.filename
                 if stat.S_ISLNK(entry.external_attr >> 16) or name.startswith("/") or ".." in name.split("/"):
-                    raise SystemExit("Unexpected ZoneReach archive entry")
+                    raise SystemExit("Unexpected ZonReach archive entry")
                 if name != ".source-commit" and not name.startswith(("api/", "dist/admin/", "site/", "cli/")):
-                    raise SystemExit("Unexpected ZoneReach archive entry")
+                    raise SystemExit("Unexpected ZonReach archive entry")
                 if any(part.startswith(".env") or part.startswith(".dev.vars") for part in name.split("/")) or name.endswith((".pem", ".key")):
-                    raise SystemExit("Unexpected ZoneReach secret file")
+                    raise SystemExit("Unexpected ZonReach secret file")
                 if not entry.is_dir() and not entry.file_size:
-                    raise SystemExit("Empty ZoneReach archive entry")
+                    raise SystemExit("Empty ZonReach archive entry")
         if archive.testzip() is not None:
             raise SystemExit("Invalid zip content")
     shutil.copyfile(path, Path(destination) / path.name)
