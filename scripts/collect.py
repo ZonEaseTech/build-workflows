@@ -14,7 +14,11 @@ if not files or (project == "shiftmochi" and {p.name for p in files} != {"app-di
 GOT_THAT = {"web.zip": r"(main\.dart\.js|flutter_bootstrap\.js|index\.html)",
             "android.zip": r"gotthat-[0-9.]+(-test)?\.apk|gotthat-[0-9.]+-play\.aab",
             "ios.zip": r"gotthat-[0-9.]+-[0-9]+-(test|prod)\.ipa"}
-if project == "got-that" and {p.name for p in root.iterdir()} not in ({n} for n in GOT_THAT):
+# GotThat web builds also deliver deployment.zip: the whole site (landing, admin, web app, legal pages and the
+# pre-built Worker) with its manifest, so the website no longer needs the self-hosted Mac.
+GOT_THAT_DEPLOY = ["deployment.json", "worker/worker.js", "assets/index.html", "assets/app/main.dart.js", "assets/app/.source-commit"]
+GOT_THAT_SETS = [{n} for n in GOT_THAT] + [{"web.zip", "deployment.zip"}]
+if project == "got-that" and {p.name for p in root.iterdir()} not in GOT_THAT_SETS:
     raise SystemExit("Incomplete GotThat build")
 if project == "ttpos-cli" and {p.name for p in root.iterdir()} != {"ttpos-cli.zip"}:
     raise SystemExit("Incomplete CLI build")
@@ -46,7 +50,18 @@ for path in files:
                 raise SystemExit("Unexpected consumer archive")
             if archive.read(".source-commit").decode().strip() != (root.parent / "sha").read_text().strip():
                 raise SystemExit("Consumer revision mismatch")
-        if project == "got-that":
+        if project == "got-that" and path.name == "deployment.zip":
+            names = archive.namelist()
+            if (any(n not in names or not archive.getinfo(n).file_size for n in [".source-commit", *GOT_THAT_DEPLOY])
+                    or archive.read(".source-commit").decode().strip() != (root.parent / "sha").read_text().strip()):
+                raise SystemExit("Incomplete GotThat deployment")
+            for name in names:
+                if name.startswith("/") or ".." in name.split("/") or not (
+                        name in (".source-commit", "deployment.json") or name.startswith(("assets/", "worker/"))):
+                    raise SystemExit("Unexpected deployment entry")
+                if re.search(r"(^|/)\.env($|\.)|\.dev\.vars$|\.(pem|p8|p12|key|jks)$", name):
+                    raise SystemExit("Unexpected deployment entry")
+        elif project == "got-that":
             names = archive.namelist()
             wanted = [n for n in names if re.fullmatch(GOT_THAT[path.name], n)]
             if not archive.getinfo(".source-commit").file_size or not wanted or any(not archive.getinfo(n).file_size for n in wanted):
