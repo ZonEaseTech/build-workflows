@@ -103,6 +103,10 @@ jobs:
           ANDROID_STORE_PASSWORD: ${{ inputs.project == 'got-that' && inputs.platform == 'android' && secrets.GOTTHAT_ANDROID_STORE_PASSWORD || '' }}
           ANDROID_KEY_PASSWORD: ${{ inputs.project == 'got-that' && inputs.platform == 'android' && secrets.GOTTHAT_ANDROID_KEY_PASSWORD || '' }}
           ANDROID_KEY_ALIAS: ${{ inputs.project == 'got-that' && inputs.platform == 'android' && secrets.GOTTHAT_ANDROID_KEY_ALIAS || '' }}
+          ANDROID_SIDELOAD_KEYSTORE_BASE64: ${{ inputs.project == 'got-that' && inputs.platform == 'android' && inputs.target != 'play' && secrets.GOTTHAT_ANDROID_SIDELOAD_KEYSTORE_BASE64 || '' }}
+          ANDROID_SIDELOAD_STORE_PASSWORD: ${{ inputs.project == 'got-that' && inputs.platform == 'android' && inputs.target != 'play' && secrets.GOTTHAT_ANDROID_SIDELOAD_STORE_PASSWORD || '' }}
+          ANDROID_SIDELOAD_KEY_PASSWORD: ${{ inputs.project == 'got-that' && inputs.platform == 'android' && inputs.target != 'play' && secrets.GOTTHAT_ANDROID_SIDELOAD_KEY_PASSWORD || '' }}
+          ANDROID_SIDELOAD_KEY_ALIAS: ${{ inputs.project == 'got-that' && inputs.platform == 'android' && inputs.target != 'play' && secrets.GOTTHAT_ANDROID_SIDELOAD_KEY_ALIAS || '' }}
           IOS_CERTIFICATE_BASE64: ${{ inputs.project == 'got-that' && inputs.platform == 'ios' && secrets.GOTTHAT_IOS_CERTIFICATE_BASE64 || '' }}
           IOS_CERTIFICATE_PASSWORD: ${{ inputs.project == 'got-that' && inputs.platform == 'ios' && secrets.GOTTHAT_IOS_CERTIFICATE_PASSWORD || '' }}
           IOS_PROVISION_PROFILE_BASE64: ${{ inputs.project == 'got-that' && inputs.platform == 'ios' && secrets.GOTTHAT_IOS_PROVISION_PROFILE_BASE64 || '' }}
