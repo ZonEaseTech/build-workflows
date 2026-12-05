@@ -107,7 +107,7 @@ jobs:
           plan=$(GH_TOKEN="$GH_TOKEN" node ops/cf/scripts/ship-plan.mjs "$SHIP_SHA" 2>/dev/null || echo '{}')
           export SHIP_TITLE="$(jq -r '.title // ""' <<<"$plan")" SHIP_APP="$(jq -c '.app // {}' <<<"$plan")"
           (cd ops/cf && npm ci --ignore-scripts >> "$logs/deploy.log" 2>&1) || { log 'Install failed'; receipt; exit 1; }
-          if ! node ops/cf/scripts/deploy-prebuilt.mjs prod >> "$logs/deploy.log" 2>&1; then log "Deploy failed for ${SHIP_SHA:0:12}; production unchanged"; receipt; exit 1; fi
+          if ! node ops/cf/scripts/deploy-prebuilt.mjs >> "$logs/deploy.log" 2>&1; then log "Deploy failed for ${SHIP_SHA:0:12}; production unchanged"; receipt; exit 1; fi
           log "Deployed ${SHIP_SHA:0:12}"
           if node ops/cf/scripts/ship-smoke.mjs --rollback >> "$logs/smoke.log" 2>&1; then log 'Smoke check passed'; receipt; exit 0; fi
           log 'Smoke check failed; rolled back if production was running this commit'; receipt; exit 1
