@@ -1,6 +1,8 @@
 name: Ship GotThat to production
 # Merged GotThat main reaches production without a person or a paid private-runner job:
-# every 10 minutes this reads the commit production runs (robots.txt x-release) and GotThat main.
+# whoever merges dispatches this workflow once. The schedule is only a safety net for a forgotten dispatch
+# (GitHub started 1 of about 88 ten-minute runs on 2026-12-06, so it cannot be the main trigger).
+# Each run reads the commit production runs (robots.txt x-release) and GotThat main.
 # GotThat's own ops/cf/scripts/ship-plan.mjs decides whether the change needs a deploy
 # (website, backend and web app ship together; app-only, docs and tests do not).
 # Only when it does, the normal build runs and the main-only private-build environment
@@ -8,7 +10,7 @@ name: Ship GotThat to production
 # Public logs keep short status lines; full deploy and smoke logs go to the private draft Release.
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '23 */3 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,7 +23,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     # The build app credentials live only in the main-only private-build environment.
-    # deployment: false reads them without recording a deployment every 10 minutes.
+    # deployment: false reads them without recording a deployment when there is nothing to ship.
     environment:
       name: private-build
       deployment: false
