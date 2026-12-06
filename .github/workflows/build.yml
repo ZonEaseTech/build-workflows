@@ -17,6 +17,21 @@ on:
         description: Verify private failure diagnostics
         type: boolean
         default: false
+  # GotThat's scheduled production release (ship-got-that.yml) reuses this exact build path.
+  workflow_call:
+    inputs:
+      project:
+        type: string
+        required: true
+      sha:
+        type: string
+        default: ''
+      pr:
+        type: string
+        default: ''
+      diagnostic_test:
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:

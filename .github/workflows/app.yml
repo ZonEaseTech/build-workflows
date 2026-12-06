@@ -61,7 +61,7 @@ jobs:
         run: |
           [[ -z "$EXPECTED_SHA" || "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
           case "$PROJECT:$PLATFORM:$TARGET" in
-            got-that:android:test|got-that:android:prod|got-that:android:play|got-that:ios:test|got-that:ios:prod) ;;
+            got-that:android:prod|got-that:android:play|got-that:ios:prod) ;;
             # TTPOS Lite signs only its production Android release bundle here;
             # its unsigned Windows test installer is cross-compiled on Ubuntu without secrets.
             ttpos-lite:android:prod|ttpos-lite:windows:test) ;;
