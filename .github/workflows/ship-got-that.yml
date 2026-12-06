@@ -102,13 +102,15 @@ jobs:
           tag="build-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           src="$RUNNER_TEMP/src"; logs="$RUNNER_TEMP/logs"; mkdir -p "$src" "$logs"
           log() { echo "$1"; echo "$1" >> "$logs/ship.log"; }
-          receipt() { gh release upload "$tag" -R "$repo" "$logs/ship.log" "$logs/deploy.log" "$logs/smoke.log" --clobber >/dev/null 2>&1 || echo 'Receipt upload failed'; }
-          touch "$logs/ship.log" "$logs/deploy.log" "$logs/smoke.log"
+          receipt() { gh release upload "$tag" -R "$repo" "$logs/ship.log" "$logs/deploy.log" "$logs/smoke.log" --clobber >/dev/null 2>"$RUNNER_TEMP/receipt.err" || echo "Receipt upload failed: $(head -c 160 "$RUNNER_TEMP/receipt.err" | head -1)"; }
+          # GitHub rejects empty release assets, so every log starts with a header line.
+          for f in ship deploy smoke; do echo "$tag ${SHIP_SHA:0:12} $f" > "$logs/$f.log"; done
           # Same approved snapshot the build used; GotThat's own fetch script verifies the draft, digests and commit.
           gh api "repos/$repo/tarball/$SHIP_SHA" | tar -xz --strip-components=1 -C "$src" || { log 'Source download failed'; exit 1; }
           cd "$src"
           if ! bash scripts/fetch-ci-artifact.sh "$tag" >> "$logs/deploy.log" 2>&1; then log 'Candidate verification failed'; receipt; exit 1; fi
-          [[ "$(cat build/deployment/.source-commit)" == "$SHIP_SHA" ]] || { log 'Candidate commit mismatch'; receipt; exit 1; }
+          # fetch-ci-artifact.sh drops the checked .source-commit marker from a deployment package; the manifest keeps the commit.
+          [[ "$(jq -r .commit build/deployment/deployment.json)" == "$SHIP_SHA" ]] || { log 'Candidate commit mismatch'; receipt; exit 1; }
           # Title and app status for the admin sidebar come from GotThat's plan script, re-run here with the same inputs.
           plan=$(GH_TOKEN="$GH_TOKEN" node ops/cf/scripts/ship-plan.mjs "$SHIP_SHA" 2>/dev/null || echo '{}')
           export SHIP_TITLE="$(jq -r '.title // ""' <<<"$plan")" SHIP_APP="$(jq -c '.app // {}' <<<"$plan")"
