@@ -1,0 +1,9 @@
+# One line per project: key, private repository, release branch, build directory (- for the repository root).
+# Adding a project with no special packaging needs only a line here; its scripts/ci-build.sh checks its own required files.
+skills       skills           main     -
+shiftmochi   shiftmochi       main     -
+got-that     got-that         main     -
+outreach     outreach         main     -
+ttpos-lite   ttpos-lite       main     -
+zonreach     zonreach         main     -
+ttpos-cli    ttpos-server-go  release  ttpos-cli

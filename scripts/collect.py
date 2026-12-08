@@ -39,6 +39,11 @@ if project == "outreach" and {p.name for p in root.iterdir()} != {"outreach-data
     raise SystemExit("Unexpected consumer output")
 if project == "zonreach" and {p.name for p in root.iterdir()} != {"web.zip"}:
     raise SystemExit("Unexpected ZonReach output")
+# Projects without rules of their own get the general checks; their ci-build.sh verifies the files they need.
+OWN_RULES = {"skills", "shiftmochi", "got-that", "ttpos-cli", "ttpos-lite", "outreach", "zonreach"}
+SECRET = re.compile(r"(^|/)(\.env|\.dev\.vars)($|[./])|\.(pem|p8|p12|pfx|key|jks|keystore|mobileprovision)$", re.I)
+if project not in OWN_RULES and {p.name for p in root.iterdir()} != {p.name for p in files}:
+    raise SystemExit("Deliver zip files only")
 for path in files:
     if path.is_symlink() or not path.is_file() or not re.fullmatch(r"[A-Za-z0-9._-]+\.zip", path.name):
         raise SystemExit("Invalid release output")
@@ -111,6 +116,17 @@ for path in files:
                     raise SystemExit("Unexpected ZonReach secret file")
                 if not entry.is_dir() and not entry.file_size:
                     raise SystemExit("Empty ZonReach archive entry")
+        if project not in OWN_RULES:
+            names = archive.namelist()
+            if len(set(names)) != len(names) or not any(entry.file_size for entry in archive.infolist()):
+                raise SystemExit("Empty or ambiguous archive")
+            for entry in archive.infolist():
+                if stat.S_ISLNK(entry.external_attr >> 16) or entry.filename.startswith("/") or ".." in entry.filename.split("/"):
+                    raise SystemExit("Unsafe archive entry")
+                if SECRET.search(entry.filename):
+                    raise SystemExit("Secret-like file in archive")
+            if ".source-commit" in names and archive.read(".source-commit").decode().strip() != (root.parent / "sha").read_text().strip():
+                raise SystemExit("Revision mismatch")
         if archive.testzip() is not None:
             raise SystemExit("Invalid zip content")
     shutil.copyfile(path, Path(destination) / path.name)

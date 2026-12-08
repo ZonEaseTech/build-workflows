@@ -14,12 +14,15 @@ if [[ "$PROJECT" == got-that || "$PROJECT" == outreach ]]; then
     refs=$(git -c "http.extraHeader=Authorization: Basic $auth" ls-remote "https://github.com/$repo.git" "refs/pull/$PR_NUMBER/head" 'refs/heads/*' 2>/dev/null)
     awk -v sha="$sha" -v pr="refs/pull/$PR_NUMBER/head" '$1 == sha && $2 == pr { p=1 } $1 == sha && $2 ~ /^refs\/heads\// { h=1 } END { exit !(p && h) }' <<< "$refs" || { echo 'Reviewed commit changed'; exit 1; }
   else
-    [[ "$sha" == "$main" ]]
+    # Main may move on between the order and this step; any commit still on main is fine.
+    gh api "repos/$repo/compare/$sha...$main" --jq .status | grep -Eq '^(identical|ahead)$' || { echo 'Commit is outside main'; exit 1; }
   fi
   # A trusted lower bound prevents exporting an older tree, including an old PR.
-  if [[ "$PROJECT" == got-that ]]; then
-    floor=$(cat "$GITHUB_WORKSPACE/scripts/got-that-minimum-sha")
-    gh api "repos/$repo/compare/$floor...$sha" --jq .status | grep -Eq '^(identical|ahead)$'
+  # Outreach PR checks never had this bound (their draft holds no package), so open branches keep working.
+  if [[ "$PROJECT" == got-that || -z "${PR_NUMBER:-}" ]]; then
+    floor=$(cat "$GITHUB_WORKSPACE/scripts/$PROJECT-minimum-sha")
+    [[ "$floor" =~ ^[0-9a-f]{40}$ ]]
+    gh api "repos/$repo/compare/$floor...$sha" --jq .status | grep -Eq '^(identical|ahead)$' || { echo 'Commit is older than the approved minimum'; exit 1; }
   fi
   gh api "repos/$repo/tarball/$sha" | tar -xz --strip-components=1
   printf '%s\n' "$sha" > "$dir/sha"

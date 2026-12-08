@@ -3,9 +3,8 @@ on:
   workflow_dispatch:
     inputs:
       project:
-        description: Project
-        type: choice
-        options: [skills, shiftmochi, got-that, outreach, ttpos-cli, ttpos-lite, zonreach]
+        description: Project key from projects.txt
+        type: string
         required: true
       sha:
         description: Exact approved commit (required with pr; otherwise empty selects main)
@@ -56,12 +55,10 @@ jobs:
       - name: Validate request
         id: request
         run: |
-          # Project key -> private repository, its release branch and the build directory inside it.
-          case "$PROJECT" in
-            skills|shiftmochi|got-that|outreach|ttpos-lite|zonreach) repo=$PROJECT branch=main subdir= ;;
-            ttpos-cli) repo=ttpos-server-go branch=release subdir=ttpos-cli ;;
-            *) exit 1 ;;
-          esac
+          # Only keys registered on main of this repository; the key never becomes a repository name or a command.
+          entry=$(bash scripts/project.sh "$PROJECT")
+          read -r repo branch subdir <<< "$entry"
+          if [[ "$subdir" == - ]]; then subdir=; fi
           printf 'repo=%s\nbranch=%s\nsubdir=%s\n' "$repo" "$branch" "$subdir" >> "$GITHUB_OUTPUT"
           [[ -z "$EXPECTED_SHA" || "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
           if [[ -n "$PR_NUMBER" ]]; then
