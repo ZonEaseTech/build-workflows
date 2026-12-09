@@ -37,10 +37,10 @@ OUTREACH = {".source-commit", "client/install.sh", "client/outreach-data.mjs",
             "client/skill/agents/openai.yaml"}
 if project == "outreach" and {p.name for p in root.iterdir()} != {"outreach-data.zip"}:
     raise SystemExit("Unexpected consumer output")
-if project == "zonreach" and {p.name for p in root.iterdir()} != {"web.zip"}:
-    raise SystemExit("Unexpected ZonReach output")
+if project == "bindpub-run" and {p.name for p in root.iterdir()} != {"web.zip"}:
+    raise SystemExit("Unexpected Bind Pub Run output")
 # Projects without rules of their own get the general checks; their ci-build.sh verifies the files they need.
-OWN_RULES = {"skills", "shiftmochi", "got-that", "ttpos-cli", "ttpos-lite", "outreach", "zonreach"}
+OWN_RULES = {"skills", "shiftmochi", "got-that", "ttpos-cli", "ttpos-lite", "outreach", "bindpub-run"}
 SECRET = re.compile(r"(^|/)(\.env|\.dev\.vars)($|[./])|\.(pem|p8|p12|pfx|key|jks|keystore|mobileprovision)$", re.I)
 if project not in OWN_RULES and {p.name for p in root.iterdir()} != {p.name for p in files}:
     raise SystemExit("Deliver zip files only")
@@ -96,26 +96,26 @@ for path in files:
             if (path.name == "android-release.zip" and len(apks) != 1) or (path.name == "windows-test.zip" and len(exes) != 1) \
                     or sorted(names) != wanted or any(not archive.getinfo(n).file_size for n in names):
                 raise SystemExit("Unexpected TTPOS Lite archive")
-        if project == "zonreach":
+        if project == "bindpub-run":
             names = archive.namelist()
             required = {".source-commit", "api/index.js", "api/wrangler.json", "dist/admin/index.html", "cli/cli.mjs"}
             if not required.issubset(names) or len(set(names)) != len(names):
-                raise SystemExit("Incomplete ZonReach archive")
+                raise SystemExit("Incomplete Bind Pub Run archive")
             if archive.read(".source-commit").decode().strip() != (root.parent / "sha").read_text().strip():
-                raise SystemExit("ZonReach revision mismatch")
+                raise SystemExit("Bind Pub Run revision mismatch")
             for entry in archive.infolist():
                 name = entry.filename
                 if stat.S_ISLNK(entry.external_attr >> 16) or name.startswith("/") or ".." in name.split("/"):
-                    raise SystemExit("Unexpected ZonReach archive entry")
+                    raise SystemExit("Unexpected Bind Pub Run archive entry")
                 # zip CLI emits parent directories; Python zipfile may omit them.
                 if entry.is_dir() and name == "dist/":
                     continue
                 if name != ".source-commit" and not name.startswith(("api/", "dist/admin/", "site/", "cli/")):
-                    raise SystemExit("Unexpected ZonReach archive entry")
+                    raise SystemExit("Unexpected Bind Pub Run archive entry")
                 if any(part.startswith(".env") or part.startswith(".dev.vars") for part in name.split("/")) or name.endswith((".pem", ".key")):
-                    raise SystemExit("Unexpected ZonReach secret file")
+                    raise SystemExit("Unexpected Bind Pub Run secret file")
                 if not entry.is_dir() and not entry.file_size:
-                    raise SystemExit("Empty ZonReach archive entry")
+                    raise SystemExit("Empty Bind Pub Run archive entry")
         if project not in OWN_RULES:
             names = archive.namelist()
             if len(set(names)) != len(names) or not any(entry.file_size for entry in archive.infolist()):
