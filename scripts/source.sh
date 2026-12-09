@@ -4,7 +4,7 @@ dir="$RUNNER_TEMP/private-build"
 mkdir -p "$dir"/{source,output}
 cd "$dir/source"
 # Export only an approved snapshot for projects whose history is restricted.
-if [[ "$PROJECT" == got-that || "$PROJECT" == outreach ]]; then
+if [[ "$PROJECT" == got-that || "$PROJECT" == bindpub-catalog ]]; then
   repo="ZonEaseTech/$PROJECT"
   main=$(gh api "repos/$repo/commits/main" --jq .sha)
   sha=${EXPECTED_SHA:-$main}
@@ -18,7 +18,7 @@ if [[ "$PROJECT" == got-that || "$PROJECT" == outreach ]]; then
     gh api "repos/$repo/compare/$sha...$main" --jq .status | grep -Eq '^(identical|ahead)$' || { echo 'Commit is outside main'; exit 1; }
   fi
   # A trusted lower bound prevents exporting an older tree, including an old PR.
-  # Outreach PR checks never had this bound (their draft holds no package), so open branches keep working.
+  # Bind Pub Catalog PR checks never had this bound (their draft holds no package), so open branches keep working.
   if [[ "$PROJECT" == got-that || -z "${PR_NUMBER:-}" ]]; then
     floor=$(cat "$GITHUB_WORKSPACE/scripts/$PROJECT-minimum-sha")
     [[ "$floor" =~ ^[0-9a-f]{40}$ ]]
