@@ -110,7 +110,7 @@ for path in files:
                 # zip CLI emits parent directories; Python zipfile may omit them.
                 if entry.is_dir() and name == "dist/":
                     continue
-                if name != ".source-commit" and not name.startswith(("api/", "dist/admin/", "site/", "cli/")):
+                if name != ".source-commit" and not name.startswith(("api/", "dist/admin/", "dist/app/", "site/", "cli/")):
                     raise SystemExit("Unexpected Bind Pub Run archive entry")
                 if any(part.startswith(".env") or part.startswith(".dev.vars") for part in name.split("/")) or name.endswith((".pem", ".key")):
                     raise SystemExit("Unexpected Bind Pub Run secret file")
