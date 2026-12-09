@@ -7,3 +7,4 @@ outreach     outreach         main     -
 ttpos-lite   ttpos-lite       main     -
 bindpub-run  bindpub-run      main     -
 ttpos-cli    ttpos-server-go  release  ttpos-cli
+yukalo       Yukalo           main     -
