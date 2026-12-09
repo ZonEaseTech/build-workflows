@@ -32,15 +32,15 @@ if project == "ttpos-lite" and {p.name for p in root.iterdir()} not in ({"ttpos-
 CLI_PLATFORMS = ("linux-x64", "linux-arm64", "darwin-x64", "darwin-arm64")
 CLI_REQUIRED = [".source-commit", "VERSION", "npm/cli/package.json", "bundle/README.md", "bundle/install.sh", "bundle/CHANGELOG.md"]
 CLI_REQUIRED += [f"npm/cli-{p}/{f}" for p in CLI_PLATFORMS for f in ("package.json", "bin/ttpos")]
-OUTREACH = {".source-commit", "client/install.sh", "client/outreach-data.mjs",
-            "client/outreach-data-client.mjs", "client/skill/SKILL.md",
+CATALOG = {".source-commit", "client/install.sh", "client/bindpub-catalog-data.mjs",
+            "client/bindpub-catalog-data-client.mjs", "client/skill/SKILL.md",
             "client/skill/agents/openai.yaml"}
-if project == "outreach" and {p.name for p in root.iterdir()} != {"outreach-data.zip"}:
+if project == "bindpub-catalog" and {p.name for p in root.iterdir()} != {"bindpub-catalog-data.zip"}:
     raise SystemExit("Unexpected consumer output")
 if project == "bindpub-run" and {p.name for p in root.iterdir()} != {"web.zip"}:
     raise SystemExit("Unexpected Bind Pub Run output")
 # Projects without rules of their own get the general checks; their ci-build.sh verifies the files they need.
-OWN_RULES = {"skills", "shiftmochi", "got-that", "ttpos-cli", "ttpos-lite", "outreach", "bindpub-run"}
+OWN_RULES = {"skills", "shiftmochi", "got-that", "ttpos-cli", "ttpos-lite", "bindpub-catalog", "bindpub-run"}
 SECRET = re.compile(r"(^|/)(\.env|\.dev\.vars)($|[./])|\.(pem|p8|p12|pfx|key|jks|keystore|mobileprovision)$", re.I)
 if project not in OWN_RULES and {p.name for p in root.iterdir()} != {p.name for p in files}:
     raise SystemExit("Deliver zip files only")
@@ -48,9 +48,9 @@ for path in files:
     if path.is_symlink() or not path.is_file() or not re.fullmatch(r"[A-Za-z0-9._-]+\.zip", path.name):
         raise SystemExit("Invalid release output")
     with zipfile.ZipFile(path) as archive:
-        if project == "outreach":
+        if project == "bindpub-catalog":
             entries = archive.infolist()
-            if (len(entries) != len(OUTREACH) or set(archive.namelist()) != OUTREACH
+            if (len(entries) != len(CATALOG) or set(archive.namelist()) != CATALOG
                     or any(not entry.file_size or stat.S_ISLNK(entry.external_attr >> 16) for entry in entries)):
                 raise SystemExit("Unexpected consumer archive")
             if archive.read(".source-commit").decode().strip() != (root.parent / "sha").read_text().strip():
